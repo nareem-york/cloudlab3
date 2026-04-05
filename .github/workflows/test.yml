@@ -1,0 +1,32 @@
+name: Run Tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          pip install flask fakeredis mlxtend pandas pytest
+
+      - name: Run receipt service tests
+        run: |
+          PYTHONPATH=. pytest receipt_service/test_receipt_service.py -v
+
+      - name: Run rules service tests
+        run: |
+          PYTHONPATH=. pytest rules_service/test_rules_service.py -v
